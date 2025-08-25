@@ -1,91 +1,62 @@
 .header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;   
-  padding: 20px 30px;
-  background-color: white;
+  align-items: center;
+  padding: 15px 25px;
+  background: #fff;
   box-shadow: 0px 2px 4px rgba(0,0,0,0.1);
   position: sticky;
   top: 0;
   z-index: 1000;
 }
 
+/* Logo + Name */
 .logo-div {
   display: flex;
-  align-items: center;  
-  gap: 12px;             
-  font-size: 25px;
-  font-weight: 600;
-  color: #139e8e;
+  align-items: center;
+  gap: 12px;
 }
 
 .logo {
-
-  width: 80px;
-  height: 80px;
+  width: 60px;
+  height: 60px;
   object-fit: cover;
-  border-radius: 8px; 
+  cursor: pointer;
 }
 
+.logo-name {
+  font-size: 22px;
+  font-weight: 600;
+  color: #139e8e;
+  cursor: pointer;
+}
+
+/* Back button */
 .back-btn {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  font-size: 16px;
-  font-weight: 500;
-  background: transparent;
-  color: #139e8e;
+  background: none;
   border: none;
-  border-radius: 6px;
+  font-size: 18px;
+  font-weight: 500;
+  color: #139e8e;
   cursor: pointer;
-  transition: background 0.3s ease;
+  transition: 0.2s;
 }
-
 
 .back-btn:hover {
-  color: #0f8678;
-}
-
-.link {
-  display: flex;
-  gap: 2rem;
-}
-
-.link a {
-  text-decoration: none;
-  color: #333;
-  font-weight: 500;
-  transition: color 0.3s ease;
-}
-
-.link a:hover {
-  color: #139e8e;
+  color: #0d7268;
 }
 
 @media (max-width: 768px) {
-  .logo-div {
+  .logo {
+    width: 45px;
+    height: 45px;
+  }
+  .logo-name {
     font-size: 18px;
   }
-
-  .logo {
-    width: 40px;
-    height: 40px;
-  }
-
-  .link {
-    gap: 0.5rem;
-  }
-
-  .link a {
-    font-size: 14px;
-  }
-
   .back-btn {
-    font-size: 14px;
-    padding: 5px 10px;
+    font-size: 16px;
   }
-}
-.logo-name{
-  margin-bottom: 30px;
 }

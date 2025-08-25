@@ -13,4 +13,4 @@ const storage = multer.diskStorage({
     },
 })
 
-export const uploadFiles = multer({storage}).single("files");
+export const uploadFiles = multer({storage}).single("file");

@@ -34,14 +34,13 @@ ChartJS.register(
 
 const AdminDashboard = ({ user }) => {
   const navigate = useNavigate();
+  const [stats, setStats] = useState({});
+  const [recentUsers, setRecentUsers] = useState([]);
+  const [recentCourses, setRecentCourses] = useState([]);
 
   if (user && user.role !== "admin") {
     navigate("/");
   }
-
-  const [stats, setStats] = useState({});
-  const [recentUsers, setRecentUsers] = useState([]);
-  const [recentCourses, setRecentCourses] = useState([]);
 
   async function fetchStats() {
     try {
@@ -90,7 +89,7 @@ const AdminDashboard = ({ user }) => {
       {
         data: [stats.totalAdmins || 0, stats.totalUsers || 0],
         backgroundColor: ["#139e8e", "#f39c12"],
-        borderColor: "#ffff",
+        borderColor: "#fff",
         borderWidth: 1,
       },
     ],
@@ -100,7 +99,7 @@ const AdminDashboard = ({ user }) => {
     <Layout>
       <div className="dashboard-background">
         <div className="dashboard-container">
-        
+          
           <div className="profile-summary">
             <FaUserCircle size={50} />
             <div>
@@ -109,12 +108,12 @@ const AdminDashboard = ({ user }) => {
             </div>
           </div>
 
-        
+          
           <div className="stats-grid">
             <div className="card">
               <FaBook size={30} />
               <p>Total Courses</p>
-              <p className="stat-number">{stats.totalCoures || 0}</p>
+              <p className="stat-number">{stats.totalCourses || 0}</p>
             </div>
             <div className="card">
               <FaVideo size={30} />
@@ -128,35 +127,33 @@ const AdminDashboard = ({ user }) => {
             </div>
           </div>
 
-         
+          
           <div className="quick-actions">
             <button className="action-btn" onClick={() => navigate("/admin/course")}>
-              <FaBook />
-              <FaPlus /> Add New Course
+              <FaBook /> <FaPlus /> Add Course
             </button>
             <button className="action-btn" onClick={() => navigate("/admin/users")}>
-              <FaUsers /> View All Users
+              <FaUsers /> View Users
             </button>
-           
           </div>
 
-         
+          
           <div className="charts-section">
             <div className="chart-card">
-              <h3>Users Growth (Line)</h3>
-              <Line key="userGrowth" data={userGrowthData} />
+              <h3>Users Growth</h3>
+              <Line data={userGrowthData} />
             </div>
             <div className="chart-card">
-              <h3>Lectures per Course (Bar)</h3>
-              <Bar key="coursesBar" data={coursesBarData} />
+              <h3>Lectures per Course</h3>
+              <Bar data={coursesBarData} />
             </div>
             <div className="chart-card">
-              <h3>Users Distribution (Pie)</h3>
-              <Pie key="usersPie" data={usersPieData} />
+              <h3>Users Distribution</h3>
+              <Pie data={usersPieData} />
             </div>
           </div>
 
-         
+          
           <div className="notifications-section">
             <div className="notification-card">
               <h4>Recent Users</h4>

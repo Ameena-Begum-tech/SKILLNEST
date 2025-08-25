@@ -360,3 +360,21 @@ form video {
   background: #ccc;
   cursor: not-allowed;
 }
+.notepad {
+  margin-top: 20px;
+  padding: 15px;
+  background: #f9f9f9;
+  border-radius: 8px;
+}
+
+.notepad textarea {
+  width: 90%;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
+
+.notepad button {
+  margin-top: 10px;
+}

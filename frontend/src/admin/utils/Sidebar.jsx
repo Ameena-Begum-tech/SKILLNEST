@@ -37,6 +37,14 @@ const Sidebar = () => {
                 </Link>
             </li>
              <li>
+                <Link to={"/"}>
+                <div className="icon">
+                  <FaUserAlt/>
+                </div>
+                <span>Student Dashboard</span>
+                </Link>
+            </li>
+             <li>
                 <Link to={"/account"}>
                 <div className="icon">
                   <AiOutlineLogout/>

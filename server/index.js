@@ -1,44 +1,51 @@
-import express from 'express';
-import dotenv from  'dotenv';
-import { connectDB } from './database/db.js';
-import Razorpay from 'razorpay';
-import cors from 'cors';
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import { connectDb } from "./database/db.js"; // Assuming you have this file
+import userRoute from "./routes/user.js";
+import courseRoute from "./routes/course.js";
+import adminRoute from "./routes/admin.js";
+import Razorpay from "razorpay";
+import path from "path";
+import { fileURLToPath } from "url";
 
-dotenv.config({ quiet: true });
+// Determine __dirname for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+dotenv.config();
+
+
+connectDb();
 
 export const instance = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,  
+  key_id: process.env.RAZORPAY_KEY_ID,
   key_secret: process.env.RAZORPAY_KEY_SECRET,
 });
 
 const app = express();
 
-const port=process.env.PORT;  
-
+// Middlewares
 app.use(express.json());
-app.use(cors());
+app.use(express.urlencoded({ extended: true }));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:5173",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+  })
+);
 
-app.get('/', (req, res) => {
-  res.send('Server is running');
-})
+// This is the crucial part for serving uploaded files
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
 
-import userRoutes from './routes/user.js';
-import courseRoutes from './routes/course.js';
-import adminRoutes from './routes/admin.js';
+// Routes
+app.use("/api", userRoute);
+app.use("/api", courseRoute);
+app.use("/api", adminRoute);
 
-app.use('/api', userRoutes);
-app.use('/api', courseRoutes);
-app.use('/api', adminRoutes);
+const PORT = process.env.PORT || 5000;
 
-const startServer = async () => {
-  try {
-    await connectDB();
-    app.listen(port, () => {
-      console.log(`Server is running on port http://localhost:${port}`);
-    });
-  } catch (error) {
-    console.error("Failed to connect to database, server is not starting.", error);
-  }
-};
-
-startServer();
+app.listen(PORT, () => {
+  console.log(`Server is running on port ${PORT}`);
+});

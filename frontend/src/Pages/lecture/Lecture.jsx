@@ -5,11 +5,11 @@ import axios from "axios";
 import { server } from "../../main";
 import Loading from "../../components/loading/Loading";
 import toast from "react-hot-toast";
-import { MdVerified } from "react-icons/md";
+import { GoVerified } from "react-icons/go";
 
 const Lecture = ({ user }) => {
   const [lectures, setLectures] = useState([]);
-  const [lecture, setLecture] = useState({});
+  const [lecture, setLecture] = useState([]);
   const [loading, setLoading] = useState(true);
   const [lecLoading, setLecLoading] = useState(false);
   const [show, setShow] = useState(false);
@@ -21,7 +21,7 @@ const Lecture = ({ user }) => {
   const [videoPrev, setVideoPrev] = useState("");
   const [btnLoading, setBtnLoading] = useState(false);
 
-  // notes
+  // 📝 Notes state
   const [notes, setNotes] = useState("");
 
   if (user && user.role !== "admin" && !user.subscription.includes(params.id))
@@ -52,6 +52,10 @@ const Lecture = ({ user }) => {
       });
       setLecture(data.lecture);
       setLecLoading(false);
+
+      // Load saved notes for this lecture
+      const savedNotes = localStorage.getItem(`notes-${data.lecture._id}`) || "";
+      setNotes(savedNotes);
     } catch (error) {
       console.log(error);
       setLecLoading(false);
@@ -164,19 +168,20 @@ const Lecture = ({ user }) => {
     }
   };
 
-  const downloadNotes = () => {
-    const element = document.createElement("a");
-    const file = new Blob([notes], { type: "text/plain" });
-    element.href = URL.createObjectURL(file);
-    element.download = `Lecture-${lecture.title || "notes"}.txt`;
-    document.body.appendChild(element);
-    element.click();
-  };
-
   useEffect(() => {
     fetchLectures();
     fetchProgress();
   }, []);
+
+  // 📥 Download Notes
+  const downloadNotes = () => {
+    const element = document.createElement("a");
+    const file = new Blob([notes], { type: "text/plain" });
+    element.href = URL.createObjectURL(file);
+    element.download = `${lecture.title || "Lecture"}-Notes.txt`;
+    document.body.appendChild(element);
+    element.click();
+  };
 
   return (
     <>
@@ -189,7 +194,6 @@ const Lecture = ({ user }) => {
             <progress value={completed} max={100}></progress> {completed} %
           </div>
           <div className="lecture-page">
-            {/* LEFT SIDE */}
             <div className="left">
               {lecLoading ? (
                 <Loading />
@@ -199,6 +203,7 @@ const Lecture = ({ user }) => {
                     <>
                       <video
                         src={`${server}/${lecture.video}`}
+                        width={"100%"}
                         controls
                         controlsList="nodownload noremoteplayback"
                         disablePictureInPicture
@@ -206,26 +211,28 @@ const Lecture = ({ user }) => {
                         autoPlay
                         onEnded={() => addProgress(lecture._id)}
                       ></video>
+                      <h1>{lecture.title}</h1>
+                      <h3>{lecture.description}</h3>
 
-                      <div className="lecture-info">
-                        <h1>{lecture.title}</h1>
-                        <p>{lecture.description}</p>
-                        <p className="meta">
-                          Course ID: {params.id} | Instructor:{" "}
-                          {user?.name || "Admin"}
-                        </p>
-                      </div>
-
-                      {/* Notes Section */}
-                      <div className="notes-section">
-                        <h3>📝 Your Notes</h3>
+                      {/* 📝 Notepad (visible only after selecting lecture) */}
+                      <div className="notepad">
+                        <h2>Your Notes for: {lecture.title}</h2>
                         <textarea
-                          placeholder="Write important points here..."
                           value={notes}
-                          onChange={(e) => setNotes(e.target.value)}
-                        ></textarea>
+                          onChange={(e) => {
+                            setNotes(e.target.value);
+                            localStorage.setItem(
+                              `notes-${lecture._id}`,
+                              e.target.value
+                            );
+                          }}
+                          placeholder="Write your notes here..."
+                          rows="10"
+                          cols="50"
+                        />
+                        <br />
                         <button className="common-btn" onClick={downloadNotes}>
-                          ⬇ Download Notes
+                          Download Notes
                         </button>
                       </div>
                     </>
@@ -236,13 +243,10 @@ const Lecture = ({ user }) => {
               )}
             </div>
 
-            {/* RIGHT SIDE (SIDEBAR) */}
             <div className="right">
-              <h2 className="sidebar-title">📚 Lectures</h2>
-
               {user && user.role === "admin" && (
                 <button className="common-btn" onClick={() => setShow(!show)}>
-                  {show ? "Close" : "➕ Add Lecture"}
+                  {show ? "Close" : "Add Lecture +"}
                 </button>
               )}
 
@@ -274,7 +278,12 @@ const Lecture = ({ user }) => {
                     />
 
                     {videoPrev && (
-                      <video src={videoPrev} alt="" width={300} controls></video>
+                      <video
+                        src={videoPrev}
+                        alt=""
+                        width={300}
+                        controls
+                      ></video>
                     )}
 
                     <button
@@ -288,38 +297,44 @@ const Lecture = ({ user }) => {
                 </div>
               )}
 
-              <div className="lecture-list">
-                {lectures && lectures.length > 0 ? (
-                  lectures.map((e, i) => (
-                    <React.Fragment key={e._id}>
-                      <div
-                        onClick={() => fetchLecture(e._id)}
-                        className={`lecture-number ${
-                          lecture._id === e._id && "active"
-                        }`}
+              {lectures && lectures.length > 0 ? (
+                lectures.map((e, i) => (
+                  <React.Fragment key={i}>
+                    <div
+                      onClick={() => fetchLecture(e._id)}
+                      className={`lecture-number ${
+                        lecture._id === e._id && "active"
+                      }`}
+                    >
+                      {i + 1}. {e.title}{" "}
+                      {progress[0] &&
+                        progress[0].completedLectures.includes(e._id) && (
+                          <span
+                            style={{
+                              background: "red",
+                              padding: "2px",
+                              borderRadius: "6px",
+                              color: "greenyellow",
+                            }}
+                          >
+                            <GoVerified />
+                          </span>
+                        )}
+                    </div>
+                    {user && user.role === "admin" && (
+                      <button
+                        className="common-btn"
+                        style={{ background: "red" }}
+                        onClick={() => deleteHandler(e._id)}
                       >
-                        {i + 1}. {e.title}
-                        {progress[0] &&
-                          progress[0].completedLectures.includes(e._id) && (
-                            <span className="completed">
-                              <MdVerified />
-                            </span>
-                          )}
-                      </div>
-                      {user && user.role === "admin" && (
-                        <button
-                          className="common-btn delete-btn"
-                          onClick={() => deleteHandler(e._id)}
-                        >
-                          ❌ Delete {e.title}
-                        </button>
-                      )}
-                    </React.Fragment>
-                  ))
-                ) : (
-                  <p>No Lectures Yet!</p>
-                )}
-              </div>
+                        Delete {e.title}
+                      </button>
+                    )}
+                  </React.Fragment>
+                ))
+              ) : (
+                <p>No Lectures Yet!</p>
+              )}
             </div>
           </div>
         </>

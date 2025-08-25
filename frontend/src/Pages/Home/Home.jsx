@@ -9,6 +9,7 @@ import { FaUser } from "react-icons/fa";
 import { LuLogOut } from "react-icons/lu";
 
 
+
 import "./Home.css";
 
 const Home = ({user}) => {
